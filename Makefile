@@ -3,7 +3,7 @@ CAST    = $(COMPOSE) exec anvil cast
 PSQL    = $(COMPOSE) exec postgres psql -U $${POSTGRES_USER:-postgres}
 N ?= 1
 
-.PHONY: up down logs reset chain-info chain-automine-off chain-automine-on chain-mine db-info db-account db-engine
+.PHONY: up down logs reset chain-info chain-automine-off chain-automine-on chain-mine db-info db-account db-engine kafka-info redis-ping
 
 up: ## Start the environment and wait until it is healthy
 	$(COMPOSE) up -d --wait
@@ -39,3 +39,10 @@ db-account: ## Open a psql shell on account_db as the account service role
 
 db-engine: ## Open a psql shell on engine_db as the crypto engine role
 	$(COMPOSE) exec postgres sh -c 'psql -U "$$ENGINE_DB_USER" -d "$$ENGINE_DB_NAME"'
+
+kafka-info: ## Show Redpanda cluster health and topics
+	$(COMPOSE) exec redpanda rpk cluster health
+	$(COMPOSE) exec redpanda rpk topic list
+
+redis-ping: ## Check that Redis answers
+	$(COMPOSE) exec redis redis-cli ping
