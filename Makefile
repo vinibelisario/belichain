@@ -3,10 +3,11 @@ CAST    = $(COMPOSE) exec anvil cast
 PSQL    = $(COMPOSE) exec postgres psql -U $${POSTGRES_USER:-postgres}
 N ?= 1
 
-.PHONY: up down logs reset chain-info chain-automine-off chain-automine-on chain-mine db-info db-account db-engine kafka-info redis-ping
+.PHONY: up down logs reset chain-info chain-automine-off chain-automine-on chain-mine db-info db-account db-engine kafka-info redis-ping topics
 
 up: ## Start the environment and wait until it is healthy
 	$(COMPOSE) up -d --wait
+	@$(MAKE) --no-print-directory topics
 
 down: ## Stop the environment (data volumes are kept)
 	$(COMPOSE) down
@@ -46,3 +47,6 @@ kafka-info: ## Show Redpanda cluster health and topics
 
 redis-ping: ## Check that Redis answers
 	$(COMPOSE) exec redis redis-cli ping
+
+topics: ## Create Kafka topics and DLQs (idempotent)
+	$(COMPOSE) exec -T redpanda bash < deploy/local/redpanda/create-topics.sh
